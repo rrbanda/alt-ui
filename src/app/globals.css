@@ -1,0 +1,227 @@
+@import "tailwindcss";
+@import "tw-animate-css";
+@import "shadcn/tailwind.css";
+
+@custom-variant dark (&:is(.dark *));
+
+/* ─── Tailwind Theme Bridge ─────────────────────────────────────────────── */
+@theme inline {
+  --color-background:              var(--background);
+  --color-foreground:              var(--foreground);
+  --color-card:                    var(--card);
+  --color-card-foreground:         var(--card-foreground);
+  --color-popover:                 var(--popover);
+  --color-popover-foreground:      var(--popover-foreground);
+  --color-primary:                 var(--primary);
+  --color-primary-foreground:      var(--primary-foreground);
+  --color-secondary:               var(--secondary);
+  --color-secondary-foreground:    var(--secondary-foreground);
+  --color-muted:                   var(--muted);
+  --color-muted-foreground:        var(--muted-foreground);
+  --color-accent:                  var(--accent);
+  --color-accent-foreground:       var(--accent-foreground);
+  --color-destructive:             var(--destructive);
+  --color-border:                  var(--border);
+  --color-input:                   var(--input);
+  --color-ring:                    var(--ring);
+  --color-sidebar:                 var(--sidebar);
+  --color-sidebar-foreground:      var(--sidebar-foreground);
+  --color-sidebar-primary:         var(--sidebar-primary);
+  --color-sidebar-primary-foreground: var(--sidebar-primary-foreground);
+  --color-sidebar-accent:          var(--sidebar-accent);
+  --color-sidebar-accent-foreground: var(--sidebar-accent-foreground);
+  --color-sidebar-border:          var(--sidebar-border);
+  --color-sidebar-ring:            var(--sidebar-ring);
+
+  /* Trading-specific tokens exposed as Tailwind utilities */
+  --color-long:                    var(--long);
+  --color-short:                   var(--short);
+  --color-intel:                   var(--intel);
+  --color-warning-trade:           var(--warning-trade);
+  --color-gate-open:               var(--gate-open);
+  --color-gate-frozen:             var(--gate-frozen);
+  --color-gate-closed:             var(--gate-closed);
+
+  --font-sans:  var(--font-inter);
+  --font-mono:  var(--font-mono-custom);
+
+  --radius-sm:  calc(var(--radius) * 0.6);
+  --radius-md:  calc(var(--radius) * 0.8);
+  --radius-lg:  var(--radius);
+  --radius-xl:  calc(var(--radius) * 1.4);
+}
+
+/* ─── Trading Platform Dark Theme (always dark — no light mode) ─────────── */
+:root {
+  /* Surfaces — zinc scale, slightly cooler than pure black */
+  --background:          oklch(0.090 0 0);     /* #09090b zinc-950 */
+  --foreground:          oklch(0.985 0 0);     /* #fafafa zinc-50  */
+
+  --card:                oklch(0.145 0 0);     /* #18181b zinc-900 */
+  --card-foreground:     oklch(0.985 0 0);
+
+  --popover:             oklch(0.205 0 0);     /* #27272a zinc-800 */
+  --popover-foreground:  oklch(0.985 0 0);
+
+  /* Primary interactive — indigo-400 */
+  --primary:             oklch(0.624 0.218 275.26);  /* #818cf8 */
+  --primary-foreground:  oklch(0.090 0 0);
+
+  /* Secondary — elevated surface tone */
+  --secondary:           oklch(0.205 0 0);     /* #27272a zinc-800 */
+  --secondary-foreground: oklch(0.985 0 0);
+
+  /* Muted — subdued content areas */
+  --muted:               oklch(0.185 0 0);     /* slightly lighter than card */
+  --muted-foreground:    oklch(0.472 0 0);     /* #71717a zinc-500 */
+
+  /* Accent — matches secondary for most hover states */
+  --accent:              oklch(0.230 0 0);
+  --accent-foreground:   oklch(0.985 0 0);
+
+  /* Destructive — red-500 */
+  --destructive:         oklch(0.628 0.237 29.23);   /* #ef4444 */
+
+  /* Borders */
+  --border:              oklch(0.269 0 0);     /* #3f3f46 zinc-700 */
+  --input:               oklch(0.185 0 0);     /* slightly lighter than card */
+  --ring:                oklch(0.624 0.218 275.26);  /* accent indigo */
+
+  /* Border radius — slightly tighter for a professional feel */
+  --radius:              0.5rem;
+
+  /* ─── Sidebar (slightly darker rail) ─── */
+  --sidebar:                       oklch(0.075 0 0);     /* darker than base */
+  --sidebar-foreground:            oklch(0.985 0 0);
+  --sidebar-primary:               oklch(0.624 0.218 275.26);
+  --sidebar-primary-foreground:    oklch(0.985 0 0);
+  --sidebar-accent:                oklch(0.145 0 0);     /* card bg on hover */
+  --sidebar-accent-foreground:     oklch(0.985 0 0);
+  --sidebar-border:                oklch(1 0 0 / 7%);    /* very subtle */
+  --sidebar-ring:                  oklch(0.624 0.218 275.26);
+
+  /* ─── Trading-specific semantic tokens ─── */
+  --long:                oklch(0.696 0.198 149.09);  /* #22c55e green-500 */
+  --short:               oklch(0.628 0.237 29.23);   /* #ef4444 red-500   */
+  --intel:               oklch(0.671 0.207 282.42);  /* #a78bfa violet-400 */
+  --warning-trade:       oklch(0.603 0.146 72.6);    /* #d97706 amber-600  */
+  --gate-open:           oklch(0.696 0.198 149.09);  /* green */
+  --gate-frozen:         oklch(0.603 0.146 72.6);    /* amber */
+  --gate-closed:         oklch(0.628 0.237 29.23);   /* red */
+
+  /* ─── Chart theme values (used by TradingView + uPlot wrappers) ─── */
+  --chart-bg:            #09090b;
+  --chart-grid:          #27272a;
+  --chart-text:          #71717a;
+  --chart-up:            #22c55e;
+  --chart-down:          #ef4444;
+  --chart-line:          #818cf8;
+  --chart-area:          rgba(129,140,248,0.08);
+}
+
+/* ─── Base Styles ─────────────────────────────────────────────────────────── */
+@layer base {
+  * {
+    @apply border-border outline-ring/50;
+    box-sizing: border-box;
+  }
+
+  html {
+    @apply font-sans;
+    font-size: 14px;          /* Trading UIs are dense — 14px base */
+    -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
+    text-rendering: optimizeLegibility;
+  }
+
+  body {
+    @apply bg-background text-foreground;
+    min-height: 100dvh;
+  }
+
+  /* Price / ticker / quantity — always monospace with tabular nums */
+  .mono,
+  [data-price],
+  [data-pnl],
+  [data-qty] {
+    font-family: var(--font-mono-custom), "JetBrains Mono", ui-monospace, monospace;
+    font-variant-numeric: tabular-nums;
+    font-feature-settings: "tnum";
+  }
+}
+
+/* ─── Trading Semantic Utilities ──────────────────────────────────────────── */
+@layer utilities {
+  /* P&L color — use these classes on price cells */
+  .pnl-positive { color: var(--long); }
+  .pnl-negative { color: var(--short); }
+  .pnl-zero     { color: var(--muted-foreground); }
+
+  /* Gate status */
+  .gate-open   { color: var(--gate-open); }
+  .gate-frozen { color: var(--gate-frozen); }
+  .gate-closed { color: var(--gate-closed); }
+
+  /* Intelligence tier */
+  .intel-approved { color: var(--long); }
+  .intel-doubtful { color: var(--short); }
+  .intel-unranked { color: var(--muted-foreground); }
+
+  /* Pulsing live indicator */
+  .live-dot {
+    display: inline-block;
+    width: 6px;
+    height: 6px;
+    border-radius: 9999px;
+    background-color: var(--long);
+    animation: live-pulse 2s ease-in-out infinite;
+  }
+
+  .intel-dot {
+    display: inline-block;
+    width: 6px;
+    height: 6px;
+    border-radius: 9999px;
+    background-color: var(--intel);
+    animation: live-pulse 1.5s ease-in-out infinite;
+  }
+
+  /* P&L flash on SSE update — applied by DOM ref pattern */
+  .flash-up {
+    animation: flash-green 300ms ease-out forwards;
+  }
+  .flash-down {
+    animation: flash-red 300ms ease-out forwards;
+  }
+}
+
+/* ─── Keyframes ───────────────────────────────────────────────────────────── */
+@keyframes live-pulse {
+  0%, 100% { opacity: 1; transform: scale(1); }
+  50%       { opacity: 0.4; transform: scale(0.85); }
+}
+
+@keyframes flash-green {
+  0%   { background-color: oklch(0.696 0.198 149.09 / 20%); }
+  100% { background-color: transparent; }
+}
+
+@keyframes flash-red {
+  0%   { background-color: oklch(0.628 0.237 29.23 / 20%); }
+  100% { background-color: transparent; }
+}
+
+/* ─── Scrollbar styling — thin, matches dark theme ───────────────────────── */
+::-webkit-scrollbar {
+  width: 4px;
+  height: 4px;
+}
+::-webkit-scrollbar-track  { background: transparent; }
+::-webkit-scrollbar-thumb  { background: oklch(0.3 0 0); border-radius: 2px; }
+::-webkit-scrollbar-thumb:hover { background: oklch(0.4 0 0); }
+
+/* ─── Focus ring — always visible, always accent ─────────────────────────── */
+:focus-visible {
+  outline: 2px solid var(--ring);
+  outline-offset: 2px;
+}
