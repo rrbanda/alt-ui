@@ -31,7 +31,7 @@ const NAV_GROUPS: { label?: string; items: NavItem[] }[] = [
     items: [
       { href: "/",             label: "Home",         icon: LayoutDashboard },
       { href: "/live",         label: "Live",         icon: Activity, badge: "live" },
-      { href: "/intelligence", label: "Intelligence", icon: Brain },
+      { href: "/intel",         label: "Intelligence", icon: Brain },
       { href: "/market",       label: "Market",       icon: TrendingUp },
     ],
   },

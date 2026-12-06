@@ -21,6 +21,11 @@ let ownerJwtResolver: TokenResolver = () => null
 let readerKeyResolver: TokenResolver = () => null
 let agiTokenResolver: TokenResolver = () => null
 
+/** Sync cache populated after first agiApi call or configureAuth — used by sseHeaders() */
+let _agiTokenCache: string | null = null
+/** Sync cache for reader key — used by backendReaderApi.sseHeaders() */
+let _readerKeyCache: string | null = null
+
 export function configureAuth(resolvers: {
   ownerJwt: TokenResolver
   readerKey: TokenResolver
@@ -131,17 +136,18 @@ export const backendApi = {
 export const backendReaderApi = {
   async get<T>(path: string, options?: Omit<ApiCallOptions, "method" | "body">): Promise<T> {
     const key = await readerKeyResolver()
+    if (key) _readerKeyCache = key
     return request<T>(BACKEND_URL, path, key ? { "X-API-Key": key } : {}, {
       ...options,
       method: "GET",
     })
   },
-  /** Returns the full URL for SSE streams (auth key appended as query param) */
   sseUrl(path: string): string {
     return `${BACKEND_URL}${path}`
   },
+  /** Returns auth headers for SSE connections using the cached reader key. */
   sseHeaders(): Record<string, string> {
-    return {}
+    return _readerKeyCache ? { "X-API-Key": _readerKeyCache } : {}
   },
 }
 
@@ -149,6 +155,7 @@ export const backendReaderApi = {
 export const agiApi = {
   async get<T>(path: string, options?: Omit<ApiCallOptions, "method" | "body">): Promise<T> {
     const token = await agiTokenResolver()
+    if (token) _agiTokenCache = token
     return request<T>(AGI_URL, path, token ? { Authorization: `Bearer ${token}` } : {}, {
       ...options,
       method: "GET",
@@ -156,6 +163,7 @@ export const agiApi = {
   },
   async post<T>(path: string, body?: unknown, options?: Omit<ApiCallOptions, "method">): Promise<T> {
     const token = await agiTokenResolver()
+    if (token) _agiTokenCache = token
     return request<T>(AGI_URL, path, token ? { Authorization: `Bearer ${token}` } : {}, {
       ...options,
       method: "POST",
@@ -164,6 +172,10 @@ export const agiApi = {
   },
   sseUrl(path: string): string {
     return `${AGI_URL}${path}`
+  },
+  /** Returns auth headers for SSE connections using the cached AGI bearer token. */
+  sseHeaders(): Record<string, string> {
+    return _agiTokenCache ? { Authorization: `Bearer ${_agiTokenCache}` } : {}
   },
 }
 

@@ -1,8 +1,9 @@
 "use client"
 
 import { useEffect, useRef, useState } from "react"
-import { Bell, ChevronRight } from "lucide-react"
+import { Bell, ChevronRight, Sun, Moon } from "lucide-react"
 import { usePathname } from "next/navigation"
+import { useTheme } from "next-themes"
 import { cn } from "@/lib/utils"
 import { cfg } from "@/lib/env"
 
@@ -106,6 +107,7 @@ function Breadcrumb() {
 
   const labels: Record<string, string> = {
     live: "Live",
+    intel: "Intelligence",
     intelligence: "Intelligence",
     market: "Market",
     portfolio: "Portfolio",
@@ -143,6 +145,27 @@ function Breadcrumb() {
   )
 }
 
+function ThemeToggle() {
+  const { resolvedTheme, setTheme } = useTheme()
+  const [mounted, setMounted] = useState(false)
+
+  // Avoid hydration mismatch — render after mount
+  useEffect(() => setMounted(true), [])
+  if (!mounted) return <div className="h-7 w-7" />
+
+  const isDark = resolvedTheme === "dark"
+  return (
+    <button
+      onClick={() => setTheme(isDark ? "light" : "dark")}
+      className="flex h-7 w-7 items-center justify-center rounded-md text-muted-foreground transition-colors hover:bg-accent hover:text-foreground"
+      aria-label={isDark ? "Switch to light theme" : "Switch to dark theme"}
+      title={isDark ? "Light mode" : "Dark mode"}
+    >
+      {isDark ? <Sun className="h-4 w-4" /> : <Moon className="h-4 w-4" />}
+    </button>
+  )
+}
+
 interface TopBarProps {
   gateStatus?: GateStatus
   alertCount?: number
@@ -173,8 +196,9 @@ export function TopBar({ gateStatus = "OPEN", alertCount = 0, sessionPnl = null 
         )}
       </div>
 
-      {/* Right — alerts */}
-      <div className="flex items-center gap-2">
+      {/* Right — theme toggle + alerts */}
+      <div className="flex items-center gap-1">
+        <ThemeToggle />
         <button
           className="relative flex h-7 w-7 items-center justify-center rounded-md text-muted-foreground transition-colors hover:bg-accent hover:text-foreground"
           aria-label={`${alertCount} alerts`}

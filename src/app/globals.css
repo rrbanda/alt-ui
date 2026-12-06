@@ -51,8 +51,76 @@
   --radius-xl:  calc(var(--radius) * 1.4);
 }
 
-/* ─── Trading Platform Dark Theme (always dark — no light mode) ─────────── */
+/* ─── Light Theme (default / :root) ─────────────────────────────────────── */
+/* Professional financial platform light — clean, high contrast, not washed out */
 :root {
+  /* Surfaces */
+  --background:          oklch(0.980 0 0);     /* zinc-50 — off-white, not blinding */
+  --foreground:          oklch(0.141 0 0);     /* zinc-950 — near-black text */
+
+  --card:                oklch(1 0 0);         /* white card surfaces */
+  --card-foreground:     oklch(0.141 0 0);
+
+  --popover:             oklch(1 0 0);
+  --popover-foreground:  oklch(0.141 0 0);
+
+  /* Primary interactive — indigo-600 (darker for light bg readability) */
+  --primary:             oklch(0.541 0.218 275.26);  /* #4f46e5 indigo-600 */
+  --primary-foreground:  oklch(1 0 0);
+
+  /* Secondary — zinc-100 */
+  --secondary:           oklch(0.961 0 0);     /* zinc-100 */
+  --secondary-foreground: oklch(0.141 0 0);
+
+  /* Muted */
+  --muted:               oklch(0.961 0 0);     /* zinc-100 */
+  --muted-foreground:    oklch(0.556 0 0);     /* zinc-500 */
+
+  /* Accent */
+  --accent:              oklch(0.942 0 0);     /* zinc-200 */
+  --accent-foreground:   oklch(0.141 0 0);
+
+  /* Destructive */
+  --destructive:         oklch(0.577 0.237 29.23);   /* red-600 */
+
+  /* Borders */
+  --border:              oklch(0.900 0 0);     /* zinc-200 */
+  --input:               oklch(0.900 0 0);
+  --ring:                oklch(0.541 0.218 275.26);  /* indigo-600 */
+
+  --radius:              0.5rem;
+
+  /* ─── Sidebar ─── */
+  --sidebar:                       oklch(0.961 0 0);  /* zinc-100 */
+  --sidebar-foreground:            oklch(0.141 0 0);
+  --sidebar-primary:               oklch(0.541 0.218 275.26);
+  --sidebar-primary-foreground:    oklch(1 0 0);
+  --sidebar-accent:                oklch(0.900 0 0);  /* zinc-200 on hover */
+  --sidebar-accent-foreground:     oklch(0.141 0 0);
+  --sidebar-border:                oklch(0 0 0 / 8%);
+  --sidebar-ring:                  oklch(0.541 0.218 275.26);
+
+  /* ─── Trading semantic tokens (same hue, adjusted for light bg) ─── */
+  --long:                oklch(0.618 0.198 149.09);  /* green-600 — readable on white */
+  --short:               oklch(0.577 0.237 29.23);   /* red-600 */
+  --intel:               oklch(0.558 0.207 282.42);  /* violet-600 */
+  --warning-trade:       oklch(0.554 0.146 72.6);    /* amber-700 */
+  --gate-open:           oklch(0.618 0.198 149.09);
+  --gate-frozen:         oklch(0.554 0.146 72.6);
+  --gate-closed:         oklch(0.577 0.237 29.23);
+
+  /* ─── Chart theme values ─── */
+  --chart-bg:            #fafafa;
+  --chart-grid:          #e4e4e7;
+  --chart-text:          #71717a;
+  --chart-up:            #16a34a;
+  --chart-down:          #dc2626;
+  --chart-line:          #4f46e5;
+  --chart-area:          rgba(79,70,229,0.08);
+}
+
+/* ─── Dark Theme ─────────────────────────────────────────────────────────── */
+.dark {
   /* Surfaces — zinc scale, slightly cooler than pure black */
   --background:          oklch(0.090 0 0);     /* #09090b zinc-950 */
   --foreground:          oklch(0.985 0 0);     /* #fafafa zinc-50  */
@@ -71,45 +139,44 @@
   --secondary:           oklch(0.205 0 0);     /* #27272a zinc-800 */
   --secondary-foreground: oklch(0.985 0 0);
 
-  /* Muted — subdued content areas */
-  --muted:               oklch(0.185 0 0);     /* slightly lighter than card */
+  /* Muted */
+  --muted:               oklch(0.185 0 0);
   --muted-foreground:    oklch(0.472 0 0);     /* #71717a zinc-500 */
 
-  /* Accent — matches secondary for most hover states */
+  /* Accent */
   --accent:              oklch(0.230 0 0);
   --accent-foreground:   oklch(0.985 0 0);
 
-  /* Destructive — red-500 */
+  /* Destructive */
   --destructive:         oklch(0.628 0.237 29.23);   /* #ef4444 */
 
   /* Borders */
   --border:              oklch(0.269 0 0);     /* #3f3f46 zinc-700 */
-  --input:               oklch(0.185 0 0);     /* slightly lighter than card */
-  --ring:                oklch(0.624 0.218 275.26);  /* accent indigo */
+  --input:               oklch(0.185 0 0);
+  --ring:                oklch(0.624 0.218 275.26);
 
-  /* Border radius — slightly tighter for a professional feel */
   --radius:              0.5rem;
 
-  /* ─── Sidebar (slightly darker rail) ─── */
-  --sidebar:                       oklch(0.075 0 0);     /* darker than base */
+  /* ─── Sidebar ─── */
+  --sidebar:                       oklch(0.075 0 0);
   --sidebar-foreground:            oklch(0.985 0 0);
   --sidebar-primary:               oklch(0.624 0.218 275.26);
   --sidebar-primary-foreground:    oklch(0.985 0 0);
-  --sidebar-accent:                oklch(0.145 0 0);     /* card bg on hover */
+  --sidebar-accent:                oklch(0.145 0 0);
   --sidebar-accent-foreground:     oklch(0.985 0 0);
-  --sidebar-border:                oklch(1 0 0 / 7%);    /* very subtle */
+  --sidebar-border:                oklch(1 0 0 / 7%);
   --sidebar-ring:                  oklch(0.624 0.218 275.26);
 
-  /* ─── Trading-specific semantic tokens ─── */
+  /* ─── Trading semantic tokens ─── */
   --long:                oklch(0.696 0.198 149.09);  /* #22c55e green-500 */
   --short:               oklch(0.628 0.237 29.23);   /* #ef4444 red-500   */
   --intel:               oklch(0.671 0.207 282.42);  /* #a78bfa violet-400 */
   --warning-trade:       oklch(0.603 0.146 72.6);    /* #d97706 amber-600  */
-  --gate-open:           oklch(0.696 0.198 149.09);  /* green */
-  --gate-frozen:         oklch(0.603 0.146 72.6);    /* amber */
-  --gate-closed:         oklch(0.628 0.237 29.23);   /* red */
+  --gate-open:           oklch(0.696 0.198 149.09);
+  --gate-frozen:         oklch(0.603 0.146 72.6);
+  --gate-closed:         oklch(0.628 0.237 29.23);
 
-  /* ─── Chart theme values (used by TradingView + uPlot wrappers) ─── */
+  /* ─── Chart theme values ─── */
   --chart-bg:            #09090b;
   --chart-grid:          #27272a;
   --chart-text:          #71717a;
@@ -128,7 +195,7 @@
 
   html {
     @apply font-sans;
-    font-size: 14px;          /* Trading UIs are dense — 14px base */
+    font-size: 14px;
     -webkit-font-smoothing: antialiased;
     -moz-osx-font-smoothing: grayscale;
     text-rendering: optimizeLegibility;
@@ -152,22 +219,18 @@
 
 /* ─── Trading Semantic Utilities ──────────────────────────────────────────── */
 @layer utilities {
-  /* P&L color — use these classes on price cells */
   .pnl-positive { color: var(--long); }
   .pnl-negative { color: var(--short); }
   .pnl-zero     { color: var(--muted-foreground); }
 
-  /* Gate status */
   .gate-open   { color: var(--gate-open); }
   .gate-frozen { color: var(--gate-frozen); }
   .gate-closed { color: var(--gate-closed); }
 
-  /* Intelligence tier */
   .intel-approved { color: var(--long); }
   .intel-doubtful { color: var(--short); }
   .intel-unranked { color: var(--muted-foreground); }
 
-  /* Pulsing live indicator */
   .live-dot {
     display: inline-block;
     width: 6px;
@@ -186,12 +249,46 @@
     animation: live-pulse 1.5s ease-in-out infinite;
   }
 
-  /* P&L flash on SSE update — applied by DOM ref pattern */
   .flash-up {
     animation: flash-green 300ms ease-out forwards;
   }
   .flash-down {
     animation: flash-red 300ms ease-out forwards;
+  }
+}
+
+/* ─── Intelligence Hub CSS vars ──────────────────────────────────────────── */
+:root {
+  --regime-bar-bg:        #f0f0f5;
+  --pipeline-track:       #e4e4e7;
+  --pipeline-active:      #4f46e5;
+}
+.dark {
+  --regime-bar-bg:        #0d0d11;
+  --pipeline-track:       #2a2a30;
+  --pipeline-active:      #818cf8;
+}
+
+/* Pipeline running node spinner */
+.pipeline-spinner {
+  display: block;
+  width: 10px;
+  height: 10px;
+  border-radius: 50%;
+  border: 2px solid transparent;
+  border-top-color: var(--pipeline-active, #818cf8);
+  animation: pipeline-spin 1s linear infinite;
+}
+
+@keyframes pipeline-spin {
+  to { transform: rotate(360deg); }
+}
+
+/* Reduced motion */
+@media (prefers-reduced-motion: reduce) {
+  .pipeline-spinner {
+    animation: none;
+    opacity: 0.6;
   }
 }
 
@@ -211,16 +308,19 @@
   100% { background-color: transparent; }
 }
 
-/* ─── Scrollbar styling — thin, matches dark theme ───────────────────────── */
+/* ─── Scrollbar — theme-aware ─────────────────────────────────────────────── */
 ::-webkit-scrollbar {
   width: 4px;
   height: 4px;
 }
 ::-webkit-scrollbar-track  { background: transparent; }
-::-webkit-scrollbar-thumb  { background: oklch(0.3 0 0); border-radius: 2px; }
-::-webkit-scrollbar-thumb:hover { background: oklch(0.4 0 0); }
+::-webkit-scrollbar-thumb  {
+  background: oklch(0.6 0 0 / 30%);
+  border-radius: 2px;
+}
+::-webkit-scrollbar-thumb:hover { background: oklch(0.6 0 0 / 50%); }
 
-/* ─── Focus ring — always visible, always accent ─────────────────────────── */
+/* ─── Focus ring ──────────────────────────────────────────────────────────── */
 :focus-visible {
   outline: 2px solid var(--ring);
   outline-offset: 2px;

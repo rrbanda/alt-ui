@@ -9,8 +9,13 @@ import { z } from "zod"
 
 const clientEnvSchema = z.object({
   /* Backend service URLs */
-  NEXT_PUBLIC_ALT_BACKEND_URL: z.string().url().default("http://localhost:8000"),
+  NEXT_PUBLIC_ALT_BACKEND_URL: z.string().url().default("http://localhost:18849"),
   NEXT_PUBLIC_ALT_AGI_URL:     z.string().url().default("http://localhost:8090"),
+
+  /* Auth tokens — NEXT_PUBLIC_ so the browser client can include them in API requests.
+     These protect localhost services; they are not production secrets. */
+  NEXT_PUBLIC_ALT_AGI_TOKEN:    z.string().default(""),
+  NEXT_PUBLIC_ALT_READER_KEY:   z.string().default(""),
 
   /* Strategy / session context (shown in UI chrome) */
   NEXT_PUBLIC_STRATEGY_ID:     z.string().default("ALT-ORB-01"),
@@ -36,6 +41,8 @@ function parseClientEnv() {
   const result = clientEnvSchema.safeParse({
     NEXT_PUBLIC_ALT_BACKEND_URL: process.env.NEXT_PUBLIC_ALT_BACKEND_URL,
     NEXT_PUBLIC_ALT_AGI_URL:     process.env.NEXT_PUBLIC_ALT_AGI_URL,
+    NEXT_PUBLIC_ALT_AGI_TOKEN:   process.env.NEXT_PUBLIC_ALT_AGI_TOKEN,
+    NEXT_PUBLIC_ALT_READER_KEY:  process.env.NEXT_PUBLIC_ALT_READER_KEY,
     NEXT_PUBLIC_STRATEGY_ID:     process.env.NEXT_PUBLIC_STRATEGY_ID,
     NEXT_PUBLIC_ENVIRONMENT:     process.env.NEXT_PUBLIC_ENVIRONMENT,
     NEXT_PUBLIC_INSTALLATION_ID: process.env.NEXT_PUBLIC_INSTALLATION_ID,
@@ -64,6 +71,8 @@ export const env = parseClientEnv()
 export const cfg = {
   backendUrl:      env.NEXT_PUBLIC_ALT_BACKEND_URL,
   agiUrl:          env.NEXT_PUBLIC_ALT_AGI_URL,
+  agiToken:        env.NEXT_PUBLIC_ALT_AGI_TOKEN,
+  readerKey:       env.NEXT_PUBLIC_ALT_READER_KEY,
   strategyId:      env.NEXT_PUBLIC_STRATEGY_ID,
   environment:     env.NEXT_PUBLIC_ENVIRONMENT,
   installationId:  env.NEXT_PUBLIC_INSTALLATION_ID,
