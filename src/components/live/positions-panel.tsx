@@ -4,7 +4,7 @@ import { useEffect, useRef } from "react"
 import { Briefcase, AlertCircle } from "lucide-react"
 import { Button } from "@/components/ui/button"
 import { formatPnl, pnlClass, formatPrice } from "@/lib/format"
-import type { OpenPosition, WorkerPhase, OrbState } from "@/lib/api/schemas/live-session"
+import type { OpenPosition, AlpacaPosition, WorkerPhase, OrbState } from "@/lib/api/schemas/live-session"
 import type { LivePositionRecord } from "@/lib/stores/session-store"
 import { useQueryClient } from "@tanstack/react-query"
 import { orbTradesQueryKey } from "@/lib/api/hooks/use-live-session"
@@ -133,7 +133,7 @@ function PositionCard({ position, stateOverride, onRegisterPnlRef, initialPnl }:
             className="font-mono text-zinc-300"
             style={{ fontFamily: "var(--font-mono-custom), 'JetBrains Mono', monospace" }}
           >
-            ${formatPrice(position.stop_price)}
+            {position.stop_price != null ? `$${formatPrice(position.stop_price)}` : "—"}
           </span>
         </span>
       </div>
@@ -152,6 +152,70 @@ function PositionCard({ position, stateOverride, onRegisterPnlRef, initialPnl }:
           {formatPnl(initialPnl)}
         </span>
         <span className="ml-2 text-[11px] text-zinc-600">unrealized</span>
+      </div>
+    </div>
+  )
+}
+
+// ─── Alpaca Position Card (non-ORB fallback) ──────────────────────────────────
+
+function AlpacaPositionCard({ position }: { position: AlpacaPosition }) {
+  const pnl = position.unrealized_pnl
+  const pnlPct = position.unrealized_pnl_pct * 100
+
+  return (
+    <div
+      className="border-b border-[#2a2a30] px-4"
+      style={{ minHeight: "72px", paddingTop: "8px", paddingBottom: "8px" }}
+    >
+      <div className="flex items-center justify-between">
+        <div className="flex items-center gap-2">
+          <span
+            className="text-[14px] font-semibold text-zinc-50"
+            style={{ fontFamily: "var(--font-mono-custom), 'JetBrains Mono', monospace" }}
+          >
+            {position.symbol}
+          </span>
+          <span className="text-[11px] text-zinc-500">{position.qty} sh</span>
+        </div>
+        <span className="inline-flex items-center rounded-sm border border-zinc-700 px-1.5 py-0.5 text-[10px] font-medium text-zinc-500">
+          Alpaca
+        </span>
+      </div>
+
+      <div className="mt-1 flex items-center gap-3 text-[12px] text-zinc-500">
+        <span>
+          Avg{" "}
+          <span
+            className="font-mono text-zinc-300"
+            style={{ fontFamily: "var(--font-mono-custom), 'JetBrains Mono', monospace" }}
+          >
+            ${formatPrice(position.avg_entry_price)}
+          </span>
+        </span>
+        <span className="text-zinc-700">·</span>
+        <span>
+          Last{" "}
+          <span
+            className="font-mono text-zinc-300"
+            style={{ fontFamily: "var(--font-mono-custom), 'JetBrains Mono', monospace" }}
+          >
+            ${formatPrice(position.current_price)}
+          </span>
+        </span>
+      </div>
+
+      <div className="mt-1 flex items-center gap-2">
+        <span
+          className={`font-mono text-[13px] font-semibold ${pnlClass(pnl)}`}
+          style={{ fontFamily: "var(--font-mono-custom), 'JetBrains Mono', monospace" }}
+        >
+          {formatPnl(pnl)}
+        </span>
+        <span className={`text-[11px] font-mono ${pnlClass(pnl)}`}>
+          ({pnlPct >= 0 ? "+" : ""}{pnlPct.toFixed(2)}%)
+        </span>
+        <span className="text-[11px] text-zinc-600">unrealized</span>
       </div>
     </div>
   )
@@ -199,6 +263,8 @@ interface PositionsPanelProps {
   phase: WorkerPhase | null
   positions: LivePositionRecord[]
   onRegisterPnlRef: RegisterPnlRef
+  /** Alpaca positions from /api/v1/live/positions — shown when no ORB positions are open */
+  alpacaPositions?: AlpacaPosition[]
 }
 
 export function PositionsPanel({
@@ -208,9 +274,12 @@ export function PositionsPanel({
   phase,
   positions,
   onRegisterPnlRef,
+  alpacaPositions,
 }: PositionsPanelProps) {
   const queryClient = useQueryClient()
   const openPositions = tradesData?.open_positions ?? []
+  const showAlpacaFallback = !isError && !isLoading && openPositions.length === 0 && (alpacaPositions?.length ?? 0) > 0
+  const displayCount = openPositions.length > 0 ? openPositions.length : (showAlpacaFallback ? alpacaPositions!.length : 0)
 
   const handleRetry = () => {
     queryClient.invalidateQueries({ queryKey: orbTradesQueryKey })
@@ -223,21 +292,26 @@ export function PositionsPanel({
     >
       {/* Panel header */}
       <div className="flex items-center justify-between px-4 py-2">
-        <span className="text-[11px] font-medium text-zinc-500">Open Positions</span>
-        {openPositions.length > 0 && (
-          <span className="text-[11px] font-medium text-zinc-500">{openPositions.length}</span>
+        <span className="text-[11px] font-medium text-zinc-500">
+          {showAlpacaFallback ? "Alpaca Positions" : "Open Positions"}
+        </span>
+        {displayCount > 0 && (
+          <span className="text-[11px] font-medium text-zinc-500">{displayCount}</span>
         )}
       </div>
 
       <div className="flex-1 overflow-y-auto" aria-busy={isLoading}>
         {isError && <PositionsError onRetry={handleRetry} />}
 
-        {!isError && !isLoading && openPositions.length === 0 && (
+        {!isError && !isLoading && openPositions.length === 0 && !showAlpacaFallback && (
           <PositionsEmpty phase={phase} />
         )}
 
+        {showAlpacaFallback && alpacaPositions!.map((position) => (
+          <AlpacaPositionCard key={position.symbol} position={position} />
+        ))}
+
         {!isError && openPositions.map((position) => {
-          // Merge Zustand state override for state badge
           const zustandRecord = positions.find((p) => p.symbol === position.symbol)
           return (
             <PositionCard

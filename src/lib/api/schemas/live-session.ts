@@ -163,28 +163,38 @@ export type OrbSession = z.infer<typeof OrbSessionSchema>
 // ─── 2.6 ORB Trades ───────────────────────────────────────────────────────────
 // GET /api/v1/live/orb/trades (Reader API Key)
 
-/** Currently open position. unrealized_pnl comes from the SSE stream, not this endpoint. */
+/** Currently open ORB position. unrealized_pnl comes from the SSE stream, not this endpoint. */
 export const OpenPositionSchema = z.object({
   symbol: z.string(),
   /** ORB lifecycle state (backend field: orb_state). */
   orb_state: OrbStateSchema,
   avg_entry: z.number(),
-  stop_price: z.number(),
+  /** Null when no stop has been placed yet (e.g. SUBMITTED state). */
+  stop_price: z.number().nullable(),
   qty: z.number(),
+  submitted_at: z.string().nullable().optional(),
+  filled_at: z.string().nullable().optional(),
 })
 export type OpenPosition = z.infer<typeof OpenPositionSchema>
 
 export const ClosedTradeSchema = z.object({
   symbol: z.string(),
+  state: z.string().optional(),
+  qty: z.number(),
   avg_entry: z.number(),
   /** Null if the position was never fully exited (edge case). */
   avg_exit: z.number().nullable(),
-  realized_pnl_usd: z.number(),
-  /** realized_pnl_usd ÷ planned_risk_usd. Used for formatR() / rClass() display. */
-  risk_multiple: z.number(),
-  hold_duration_minutes: z.number(),
+  stop_price: z.number().nullable(),
+  /** Null for CANCELED/REJECTED positions that never generated P&L. */
+  realized_pnl_usd: z.number().nullable(),
+  planned_risk_usd: z.number().optional(),
+  /** realized_pnl_usd ÷ planned_risk_usd. Null when either value is missing. */
+  risk_multiple: z.number().nullable(),
+  hold_duration_minutes: z.number().nullable(),
   exit_reason: ExitReasonSchema,
-  closed_at: z.string().datetime(),
+  submitted_at: z.string().nullable().optional(),
+  filled_at: z.string().nullable().optional(),
+  closed_at: z.string().nullable(),
 })
 export type ClosedTrade = z.infer<typeof ClosedTradeSchema>
 
@@ -194,10 +204,42 @@ export const OrbTradesSchema = z.object({
   trades: z.array(ClosedTradeSchema),
   /** Running sum of all closed trade realized_pnl_usd for this session. */
   session_pnl_usd: z.number(),
+  count_closed: z.number().optional(),
+  count_open: z.number().optional(),
   session_date: z.string().nullable().optional(),
   as_of: z.string().datetime().optional(),
 })
 export type OrbTrades = z.infer<typeof OrbTradesSchema>
+
+// ─── 2.6b Alpaca Positions ────────────────────────────────────────────────────
+// GET /api/v1/live/positions (Reader API Key)
+// Returns ALL Alpaca positions, including non-ORB residuals.
+
+export const AlpacaPositionSchema = z.object({
+  symbol: z.string(),
+  qty: z.number(),
+  side: z.string(),
+  avg_entry_price: z.number(),
+  current_price: z.number(),
+  unrealized_pnl: z.number(),
+  unrealized_pnl_pct: z.number(),
+  market_value: z.number(),
+  cost_basis: z.number(),
+  orb_state: z.string().nullable(),
+  stop_price: z.number().nullable(),
+  risk_to_stop: z.number().nullable(),
+  session_date: z.string().nullable(),
+  is_orb_position: z.boolean(),
+})
+export type AlpacaPosition = z.infer<typeof AlpacaPositionSchema>
+
+export const AlpacaPositionsSchema = z.object({
+  positions: z.array(AlpacaPositionSchema),
+  count: z.number(),
+  total_unrealized_pnl: z.number(),
+  as_of: z.string().optional(),
+})
+export type AlpacaPositions = z.infer<typeof AlpacaPositionsSchema>
 
 // ─── 2.7 ORB Candidates ───────────────────────────────────────────────────────
 // GET /api/v1/live/orb/candidates (Reader API Key)

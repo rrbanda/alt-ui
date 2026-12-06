@@ -11,6 +11,7 @@ import {
   useOrbSession,
   useOrbTrades,
   useOrbCandidates,
+  useLivePositions,
   useIntelCurrentSession,
   useIntelSignals,
   intelSignalsQueryKey,
@@ -67,6 +68,7 @@ export function LiveSessionPage() {
     isLoading: candidatesLoading,
     isError: candidatesError,
   } = useOrbCandidates()
+  const { data: alpacaPositionsData } = useLivePositions()
   const { data: intelSession } = useIntelCurrentSession()
   const {
     data: signalsData,
@@ -241,6 +243,7 @@ export function LiveSessionPage() {
                 phase={phase}
                 positions={positions}
                 onRegisterPnlRef={registerPnlRef}
+                alpacaPositions={alpacaPositionsData?.positions}
               />
               <div className="p-4">
                 <SessionSummaryCard

@@ -28,7 +28,8 @@ import { useQueryState, parseAsStringEnum } from "nuqs"
 
 // ─── R multiple color scale (spec §design) ───────────────────────────────────
 
-function rColorSpec(value: number): string {
+function rColorSpec(value: number | null): string {
+  if (value == null) return "#71717a"
   if (value >= 2.0) return "#22c55e"
   if (value >= 1.0) return "#60a5fa"
   if (value >= 0.1) return "#d97706"
@@ -90,7 +91,7 @@ const blotterColumns = helper.columns([
     id: "pnl",
     header: "P&L",
     cell: (info) => {
-      const v = info.getValue()
+      const v = info.getValue() ?? 0
       return (
         <span
           className={`text-[13px] font-normal ${pnlClass(v)}`}
@@ -116,7 +117,7 @@ const blotterColumns = helper.columns([
             fontVariantNumeric: "tabular-nums",
           }}
         >
-          {formatR(v)}
+          {v != null ? formatR(v) : "—"}
         </span>
       )
     },
@@ -125,11 +126,14 @@ const blotterColumns = helper.columns([
     id: "duration",
     header: "Duration",
     enableSorting: false,
-    cell: (info) => (
-      <span className="text-[13px] font-normal text-zinc-500" style={{ fontVariantNumeric: "tabular-nums" }}>
-        {formatDuration(info.getValue())}
-      </span>
-    ),
+    cell: (info) => {
+      const v = info.getValue()
+      return (
+        <span className="text-[13px] font-normal text-zinc-500" style={{ fontVariantNumeric: "tabular-nums" }}>
+          {v != null ? formatDuration(v) : "—"}
+        </span>
+      )
+    },
   }),
   helper.accessor("exit_reason", {
     id: "exit",
@@ -358,9 +362,9 @@ export function BlotterPanel({ tradesData, isLoading, isError, signalCount }: Bl
                 avg{" "}
                 <span
                   className="font-mono font-semibold"
-                  style={{ color: rColorSpec(closedTrades.reduce((s: number, t) => s + t.risk_multiple, 0) / (closedTrades.length || 1)) }}
+                  style={{ color: rColorSpec(closedTrades.reduce((s: number, t) => s + (t.risk_multiple ?? 0), 0) / (closedTrades.length || 1)) }}
                 >
-                  {formatR(closedTrades.reduce((s: number, t) => s + t.risk_multiple, 0) / (closedTrades.length || 1))}
+                  {formatR(closedTrades.reduce((s: number, t) => s + (t.risk_multiple ?? 0), 0) / (closedTrades.length || 1))}
                 </span>
               </span>
             </>

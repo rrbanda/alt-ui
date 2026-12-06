@@ -21,6 +21,7 @@ import {
   OrbSessionSchema,
   OrbTradesSchema,
   OrbCandidatesSchema,
+  AlpacaPositionsSchema,
   IntelSnapshotEnvelopeSchema,
   IntelCurrentSessionSchema,
   IntelSignalsPayloadSchema,
@@ -29,6 +30,7 @@ import {
   type OrbSession,
   type OrbTrades,
   type OrbCandidates,
+  type AlpacaPositions,
   type IntelCurrentSession,
   type IntelSignalsPayload,
 } from "@/lib/api/schemas/live-session"
@@ -40,6 +42,7 @@ export const liveAccountQueryKey = ["live", "account"] as const
 export const orbSessionQueryKey = ["live", "orb-session"] as const
 export const orbTradesQueryKey = ["live", "orb-trades"] as const
 export const orbCandidatesQueryKey = ["live", "orb-candidates"] as const
+export const alpacaPositionsQueryKey = ["live", "positions"] as const
 export const intelCurrentSessionQueryKey = ["intel-export", "current-session"] as const
 export const intelSignalsQueryKey = ["intel-export", "signals"] as const
 
@@ -121,6 +124,26 @@ export function useOrbTrades() {
       if (phase === "session_closed") return false
       return 15_000
     },
+    retry: 1,
+  })
+}
+
+// ─── 2.6b Alpaca Positions ────────────────────────────────────────────────────
+
+/**
+ * Fetches /api/v1/live/positions every 30 seconds.
+ * Returns ALL Alpaca positions (ORB + non-ORB residuals).
+ * Used as off-market fallback when no ORB positions are open.
+ */
+export function useLivePositions() {
+  return useQuery<AlpacaPositions, ApiError>({
+    queryKey: alpacaPositionsQueryKey,
+    queryFn: async () => {
+      const data = await backendReaderApi.get("/api/v1/live/positions")
+      return AlpacaPositionsSchema.parse(data)
+    },
+    staleTime: 20_000,
+    refetchInterval: 30_000,
     retry: 1,
   })
 }
