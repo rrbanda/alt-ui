@@ -1,6 +1,5 @@
 import type { Metadata } from "next"
 import { Inter, JetBrains_Mono } from "next/font/google"
-import { TooltipProvider } from "@/components/ui/tooltip"
 import { Providers } from "@/lib/providers"
 import "./globals.css"
 
@@ -35,11 +34,7 @@ export default function RootLayout({
       className={`${inter.variable} ${jetbrainsMono.variable}`}
     >
       <body>
-        <Providers>
-          <TooltipProvider delay={300}>
-            {children}
-          </TooltipProvider>
-        </Providers>
+        <Providers>{children}</Providers>
       </body>
     </html>
   )

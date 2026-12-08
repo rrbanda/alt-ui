@@ -33,10 +33,11 @@ The user is a sophisticated trader who runs an autonomous ORB strategy. The UI's
 | Framework | **Next.js 15** (App Router, Turbopack) | RSC for data-heavy pages, PPR for real-time sections |
 | Language | **TypeScript 5.6+** strict | Full type safety from API to component |
 | Styling | **Tailwind CSS v4** (CSS-first config) | Composable, design-token-native |
-| Component primitives | **shadcn/ui** + **Radix UI v2** | Accessible, unstyled, composable |
+| Component primitives | **shadcn/ui** + **base-ui** (NOT Radix) | Accessible, unstyled, composable — shadcn migrated from Radix |
+| Table | **TanStack Table v9** (`tableFeatures`, `useTable`) | v9 API; `createColumnHelper<typeof features, TData>()` |
 | Server state | **TanStack Query v5** | Stale-while-revalidate, optimistic updates, mutation lifecycle |
 | Client state | **Zustand v5** | Minimal global state (gate status, session context) |
-| Forms | **React Hook Form v7** + **Zod v3** | End-to-end validated mutations |
+| Forms | **React Hook Form v7** + **Zod v4** | End-to-end validated mutations |
 | URL state | **nuqs** | Shareable filter/tab state via URL |
 | API client | **openapi-fetch** (typed, generated from OpenAPI specs) | Zero-drift type safety |
 | Dates | **date-fns v3** | Lightweight, timezone-aware |

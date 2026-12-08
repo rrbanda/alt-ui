@@ -1,13 +1,8 @@
 /**
- * API clients for alt-backend and alt-agi.
+ * API clients for the Session screen.
  *
- * Authentication:
- *   alt-backend standard endpoints: Owner JWT (Authorization: Bearer <jwt>)
- *   alt-backend live/intelligence-export: Reader API Key (X-API-Key)
- *   alt-agi endpoints: Bearer token (Authorization: Bearer <token>)
- *
- * Both clients use a token resolver so auth tokens can be refreshed
- * without recreating the client instances.
+ * alt-backend intelligence-export and live reads: Reader API Key (X-API-Key)
+ * alt-agi: Bearer token (Authorization: Bearer <token>)
  */
 
 import { cfg } from "@/lib/env"
@@ -17,33 +12,20 @@ const AGI_URL = cfg.agiUrl
 
 type TokenResolver = () => string | null | Promise<string | null>
 
-let ownerJwtResolver: TokenResolver = () => null
 let readerKeyResolver: TokenResolver = () => null
 let agiTokenResolver: TokenResolver = () => null
 
-/** Sync cache populated after first agiApi call or configureAuth — used by sseHeaders() */
-let _agiTokenCache: string | null = null
-/** Sync cache for reader key — used by backendReaderApi.sseHeaders() */
-let _readerKeyCache: string | null = null
-
 export function configureAuth(resolvers: {
-  ownerJwt: TokenResolver
   readerKey: TokenResolver
   agiToken: TokenResolver
 }) {
-  ownerJwtResolver = resolvers.ownerJwt
   readerKeyResolver = resolvers.readerKey
   agiTokenResolver = resolvers.agiToken
 }
 
-type RequestMethod = "GET" | "POST" | "PUT" | "DELETE" | "PATCH"
-
 interface ApiCallOptions {
-  method?: RequestMethod
-  body?: unknown
   headers?: Record<string, string>
   signal?: AbortSignal
-  idempotencyKey?: string
 }
 
 class ApiError extends Error {
@@ -62,25 +44,19 @@ async function request<T>(
   baseUrl: string,
   path: string,
   authHeaders: Record<string, string>,
+  method: "GET" | "POST",
+  body?: unknown,
   options: ApiCallOptions = {}
 ): Promise<T> {
-  const { method = "GET", body, headers = {}, signal, idempotencyKey } = options
-
-  const reqHeaders: Record<string, string> = {
-    "Content-Type": "application/json",
-    ...authHeaders,
-    ...headers,
-  }
-
-  if (idempotencyKey) {
-    reqHeaders["Idempotency-Key"] = idempotencyKey
-  }
-
   const response = await fetch(`${baseUrl}${path}`, {
     method,
-    headers: reqHeaders,
+    headers: {
+      ...(body !== undefined ? { "Content-Type": "application/json" } : {}),
+      ...authHeaders,
+      ...options.headers,
+    },
     body: body !== undefined ? JSON.stringify(body) : undefined,
-    signal,
+    signal: options.signal,
   })
 
   if (!response.ok) {
@@ -103,81 +79,24 @@ async function request<T>(
   return response.json() as Promise<T>
 }
 
-/** alt-backend — Owner JWT endpoints (most standard API calls) */
-export const backendApi = {
-  async get<T>(path: string, options?: Omit<ApiCallOptions, "method" | "body">): Promise<T> {
-    const token = await ownerJwtResolver()
-    return request<T>(BACKEND_URL, path, token ? { Authorization: `Bearer ${token}` } : {}, {
-      ...options,
-      method: "GET",
-    })
-  },
-  async post<T>(path: string, body?: unknown, options?: Omit<ApiCallOptions, "method">): Promise<T> {
-    const token = await ownerJwtResolver()
-    return request<T>(BACKEND_URL, path, token ? { Authorization: `Bearer ${token}` } : {}, {
-      ...options,
-      method: "POST",
-      body,
-      idempotencyKey: options?.idempotencyKey ?? crypto.randomUUID(),
-    })
-  },
-  async put<T>(path: string, body?: unknown, options?: Omit<ApiCallOptions, "method">): Promise<T> {
-    const token = await ownerJwtResolver()
-    return request<T>(BACKEND_URL, path, token ? { Authorization: `Bearer ${token}` } : {}, {
-      ...options,
-      method: "PUT",
-      body,
-      idempotencyKey: options?.idempotencyKey ?? crypto.randomUUID(),
-    })
-  },
-}
-
-/** alt-backend — Reader API Key endpoints (live/*, intelligence-export/*) */
+/** alt-backend reader endpoints used by Session. */
 export const backendReaderApi = {
-  async get<T>(path: string, options?: Omit<ApiCallOptions, "method" | "body">): Promise<T> {
+  async get<T>(path: string, options?: ApiCallOptions): Promise<T> {
     const key = await readerKeyResolver()
-    if (key) _readerKeyCache = key
-    return request<T>(BACKEND_URL, path, key ? { "X-API-Key": key } : {}, {
-      ...options,
-      method: "GET",
-    })
-  },
-  sseUrl(path: string): string {
-    return `${BACKEND_URL}${path}`
-  },
-  /** Returns auth headers for SSE connections using the cached reader key. */
-  sseHeaders(): Record<string, string> {
-    return _readerKeyCache ? { "X-API-Key": _readerKeyCache } : {}
+    return request<T>(BACKEND_URL, path, key ? { "X-API-Key": key } : {}, "GET", undefined, options)
   },
 }
 
-/** alt-agi — Bearer token endpoints */
+/** alt-agi endpoints used by Session. */
 export const agiApi = {
-  async get<T>(path: string, options?: Omit<ApiCallOptions, "method" | "body">): Promise<T> {
+  async get<T>(path: string, options?: ApiCallOptions): Promise<T> {
     const token = await agiTokenResolver()
-    if (token) _agiTokenCache = token
-    return request<T>(AGI_URL, path, token ? { Authorization: `Bearer ${token}` } : {}, {
-      ...options,
-      method: "GET",
-    })
+    return request<T>(AGI_URL, path, token ? { Authorization: `Bearer ${token}` } : {}, "GET", undefined, options)
   },
-  async post<T>(path: string, body?: unknown, options?: Omit<ApiCallOptions, "method">): Promise<T> {
+  async post<T>(path: string, body?: unknown, options?: ApiCallOptions): Promise<T> {
     const token = await agiTokenResolver()
-    if (token) _agiTokenCache = token
-    return request<T>(AGI_URL, path, token ? { Authorization: `Bearer ${token}` } : {}, {
-      ...options,
-      method: "POST",
-      body,
-    })
-  },
-  sseUrl(path: string): string {
-    return `${AGI_URL}${path}`
-  },
-  /** Returns auth headers for SSE connections using the cached AGI bearer token. */
-  sseHeaders(): Record<string, string> {
-    return _agiTokenCache ? { Authorization: `Bearer ${_agiTokenCache}` } : {}
+    return request<T>(AGI_URL, path, token ? { Authorization: `Bearer ${token}` } : {}, "POST", body, options)
   },
 }
 
 export { ApiError }
-export { BACKEND_URL, AGI_URL }
