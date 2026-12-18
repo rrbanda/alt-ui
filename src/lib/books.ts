@@ -17,10 +17,10 @@ export type Book = {
 
 /** The only book this deployment executes. */
 export const activeBook: Book = {
-  id: `${cfg.strategyId}:${cfg.environment}`,
-  strategyId: cfg.strategyId,
-  venue: cfg.environment,
-  label: `${cfg.strategyId} · ${cfg.environment}`,
+  get id() { return `${cfg.strategyId}:${cfg.environment}` },
+  get strategyId() { return cfg.strategyId },
+  get venue() { return cfg.environment },
+  get label() { return `${cfg.strategyId} · ${cfg.environment}` },
 }
 
 /**

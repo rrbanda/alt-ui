@@ -1,4 +1,5 @@
 import type { Metadata } from "next"
+import Script from "next/script"
 import { Inter, JetBrains_Mono } from "next/font/google"
 import { Providers } from "@/lib/providers"
 import "./globals.css"
@@ -33,12 +34,9 @@ export default function RootLayout({
       suppressHydrationWarning
       className={`${inter.variable} ${jetbrainsMono.variable}`}
     >
-      <head>
-        {/* Runtime config (URLs, keys) must be set before any bundle runs: blocking on purpose. */}
-        {/* eslint-disable-next-line @next/next/no-sync-scripts */}
-        <script src="/runtime-config.js" />
-      </head>
       <body>
+        {/* Runtime config (URLs, keys): beforeInteractive runs before any Next.js code. */}
+        <Script src="/runtime-config.js" strategy="beforeInteractive" />
         <Providers>{children}</Providers>
       </body>
     </html>

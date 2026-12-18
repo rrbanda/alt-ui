@@ -7,9 +7,6 @@
 
 import { cfg } from "@/lib/env"
 
-const BACKEND_URL = cfg.backendUrl
-const AGI_URL = cfg.agiUrl
-
 type TokenResolver = () => string | null | Promise<string | null>
 
 let readerKeyResolver: TokenResolver = () => null
@@ -83,7 +80,7 @@ async function request<T>(
 export const backendReaderApi = {
   async get<T>(path: string, options?: ApiCallOptions): Promise<T> {
     const key = await readerKeyResolver()
-    return request<T>(BACKEND_URL, path, key ? { "X-API-Key": key } : {}, "GET", undefined, options)
+    return request<T>(cfg.backendUrl, path, key ? { "X-API-Key": key } : {}, "GET", undefined, options)
   },
 }
 
@@ -91,11 +88,11 @@ export const backendReaderApi = {
 export const agiApi = {
   async get<T>(path: string, options?: ApiCallOptions): Promise<T> {
     const token = await agiTokenResolver()
-    return request<T>(AGI_URL, path, token ? { Authorization: `Bearer ${token}` } : {}, "GET", undefined, options)
+    return request<T>(cfg.agiUrl, path, token ? { Authorization: `Bearer ${token}` } : {}, "GET", undefined, options)
   },
   async post<T>(path: string, body?: unknown, options?: ApiCallOptions): Promise<T> {
     const token = await agiTokenResolver()
-    return request<T>(AGI_URL, path, token ? { Authorization: `Bearer ${token}` } : {}, "POST", body, options)
+    return request<T>(cfg.agiUrl, path, token ? { Authorization: `Bearer ${token}` } : {}, "POST", body, options)
   },
 }
 

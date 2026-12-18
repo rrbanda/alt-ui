@@ -7,8 +7,8 @@
  *
  * - Server (route handlers, SSR): read from process.env at runtime — `ALT_UI_<KEY>`, falling
  *   back to the legacy `NEXT_PUBLIC_ALT_<KEY>` names so `npm run dev` with .env.local works.
- * - Browser: `/runtime-config.js` (a blocking script in the root layout's <head>, served by
- *   src/app/runtime-config.js/route.ts) sets `window.__ALT_UI_CONFIG__` before any bundle runs.
+ * - Browser: `/runtime-config.js` (next/script `beforeInteractive` in the root layout, served
+ *   by src/app/runtime-config.js/route.ts) sets `window.__ALT_UI_CONFIG__`; `cfg` reads it on use.
  */
 import { z } from "zod"
 
@@ -81,20 +81,31 @@ export function publicRuntimeConfig(): PublicRuntimeConfig {
   return parsePublic()
 }
 
-const env = parsePublic()
+// Read on use, not at module load: in the browser the app's chunks are async scripts and may
+// evaluate before /runtime-config.js has run, so a value captured at import time could be the
+// empty default. Cached once the browser config is present (on the server: read each time,
+// cheap, and always the process environment).
+let cached: PublicRuntimeConfig | null = null
+
+function current(): PublicRuntimeConfig {
+  if (cached) return cached
+  const value = parsePublic()
+  if (typeof window !== "undefined" && window.__ALT_UI_CONFIG__) cached = value
+  return value
+}
 
 export const cfg = {
-  backendUrl: env.BACKEND_URL,
-  agiUrl: env.AGI_URL,
-  agiToken: env.AGI_TOKEN,
-  readerKey: env.READER_KEY,
-  strategyId: env.STRATEGY_ID,
-  environment: env.ENVIRONMENT,
-  appVersion: env.APP_VERSION,
-  marketOpenEt: env.MARKET_OPEN_ET,
-  marketCloseEt: env.MARKET_CLOSE_ET,
-  queryStaleMs: env.QUERY_STALE_MS,
-} as const
+  get backendUrl() { return current().BACKEND_URL },
+  get agiUrl() { return current().AGI_URL },
+  get agiToken() { return current().AGI_TOKEN },
+  get readerKey() { return current().READER_KEY },
+  get strategyId() { return current().STRATEGY_ID },
+  get environment() { return current().ENVIRONMENT },
+  get appVersion() { return current().APP_VERSION },
+  get marketOpenEt() { return current().MARKET_OPEN_ET },
+  get marketCloseEt() { return current().MARKET_CLOSE_ET },
+  get queryStaleMs() { return current().QUERY_STALE_MS },
+}
 
 /**
  * Server-only: the backend URL for server-side calls (the desk proxy). In the container this
