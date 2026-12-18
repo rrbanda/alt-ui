@@ -3,6 +3,7 @@ name: Build and publish alt-ui image
 on:
   push:
     branches: [main]
+  workflow_dispatch:   # rebuild main on demand (e.g. after a repo visibility change)
   pull_request:
     branches: [main]
 
