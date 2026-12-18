@@ -33,6 +33,11 @@ export default function RootLayout({
       suppressHydrationWarning
       className={`${inter.variable} ${jetbrainsMono.variable}`}
     >
+      <head>
+        {/* Runtime config (URLs, keys) must be set before any bundle runs: blocking on purpose. */}
+        {/* eslint-disable-next-line @next/next/no-sync-scripts */}
+        <script src="/runtime-config.js" />
+      </head>
       <body>
         <Providers>{children}</Providers>
       </body>

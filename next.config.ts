@@ -1,7 +1,8 @@
 import type { NextConfig } from "next";
 
 const nextConfig: NextConfig = {
-  /* config options here */
+  // Self-contained server for the container image (node server.js).
+  output: "standalone",
   cacheComponents: true,
   partialPrefetching: true,
   turbopack: {

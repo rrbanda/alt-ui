@@ -1,6 +1,6 @@
 import { NextResponse } from "next/server"
 
-import { cfg } from "@/lib/env"
+import { backendInternalUrl } from "@/lib/env"
 import { DeskIdentityError, deskAssertion } from "@/lib/desk/assertion"
 
 export async function desk(
@@ -18,7 +18,7 @@ export async function desk(
     throw error
   }
 
-  const response = await fetch(`${cfg.backendUrl}${path}`, {
+  const response = await fetch(`${backendInternalUrl()}${path}`, {
     method,
     headers: {
       Authorization: `Bearer ${token}`,
