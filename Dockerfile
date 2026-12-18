@@ -26,4 +26,6 @@ USER 1001
 EXPOSE 3000
 HEALTHCHECK --interval=30s --timeout=5s --start-period=20s --retries=3 \
   CMD node -e "fetch('http://127.0.0.1:3000/api/health').then(r=>process.exit(r.ok?0:1)).catch(()=>process.exit(1))"
-CMD ["node", "server.js"]
+# Next.js binds to $HOSTNAME, and container runtimes (podman) set HOSTNAME to the container
+# name at start, overriding ENV. Bind to all interfaces explicitly (ALT_UI_BIND overrides).
+CMD ["sh", "-c", "HOSTNAME=\"${ALT_UI_BIND:-0.0.0.0}\" exec node server.js"]
