@@ -29,8 +29,15 @@ To learn more about Next.js, take a look at the following resources:
 
 You can check out [the Next.js GitHub repository](https://github.com/vercel/next.js) - your feedback and contributions are welcome!
 
-## Deploy on Vercel
+## Build and deploy
 
-The easiest way to deploy your Next.js app is to use the [Vercel Platform](https://vercel.com/new?utm_medium=default-template&filter=next.js&utm_source=create-next-app&utm_campaign=create-next-app-readme) from the creators of Next.js.
+This repo builds and attests the image only. `.github/workflows/build.yml` publishes
+`ghcr.io/rrbanda/alt-ui@sha256:…` with a signed build attestation on every push to `main`.
 
-Check out our [Next.js deployment documentation](https://nextjs.org/docs/app/building-your-application/deploying) for more details.
+Deployment lives entirely in the private repo **rrbanda/alt-infra**. To deploy:
+1. Pin the digest in its `releases/images.yml`.
+2. Run its `ansible/deploy.yml`.
+
+That repo also holds the pod spec and the runtime config: the configmap and the
+`altoguarda-ui-env` secret, injected at runtime (no key is baked into the image). The app is
+served on 127.0.0.1:3000 on the host.
